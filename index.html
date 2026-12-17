@@ -10,17 +10,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="copyright" content="© 2026 Rota Certa. Todos os direitos reservados.">
 <meta name="description" content="Rota Certa: descubra a forma certa de contratar pela Lei 14.133/2021 — dispensa, inexigibilidade, pregão ou concorrência — com passo a passo, riscos e minuta de justificativa.">
-<meta name="theme-color" content="#0e3d30">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Rota Certa">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Rota Certa — Assistente de Contratações</title>
-<meta name="claude:search" content="Assistente que indica a forma de contratação pública compatível com a Lei 14.133/2021: dispensa, inexigibilidade, pregão ou concorrência. O usuário informa o objeto, a natureza e o valor estimado e recebe a compatibilidade de cada modalidade com o porquê, passo a passo, riscos e minuta de justificativa. Visual verde-araucária com amarelo e linhas coloridas como mapa de transporte.">
+<meta name="claude:search" content="Assistente que indica a forma de contratação pública compatível com a Lei 14.133/2021: dispensa, inexigibilidade, pregão ou concorrência. O usuário informa o objeto, a natureza e o valor estimado e recebe a compatibilidade de cada modalidade com o porquê, passo a passo, riscos e minuta de justificativa. Visual institucional branco e azul, com linhas coloridas como mapa de transporte.">
 <script>
   /* aplica o tema salvo antes de desenhar a página (evita "piscar") */
   try { var t = localStorage.getItem('rotacerta.tema'); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
@@ -69,7 +69,7 @@
 
 <header class="topo">
   <div class="topo-in">
-    <div class="brasao"><img id="brasao" alt="Brasão de Curitiba" width="48" height="48" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Bras%C3%A3o_de_Curitiba.svg/250px-Bras%C3%A3o_de_Curitiba.svg.png"></div>
+    <div class="brasao"><img id="brasao" alt="Brasão de Curitiba" width="56" height="56" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Bras%C3%A3o_de_Curitiba.svg/250px-Bras%C3%A3o_de_Curitiba.svg.png"></div>
     <div class="marca">
       <h1><span class="pino" aria-hidden="true"></span>Rota Certa</h1>
       <p>Assistente de Contratações · Prefeitura de Curitiba</p>
@@ -80,13 +80,13 @@
       <button class="btn-instalar" id="btnInstalar" data-acao="instalar" hidden><svg class="ico"><use href="#i-baixar"/></svg><span>Instalar app</span></button>
     </div>
   </div>
-  <nav class="abas-topo" aria-label="Seções">
+  <nav class="abas-topo" aria-label="Seções"><div class="abas-in">
     <button data-tela="inicio"><svg class="ico"><use href="#i-inicio"/></svg>Início</button>
     <button data-tela="consulta"><svg class="ico"><use href="#i-rota"/></svg>Nova consulta</button>
     <button data-tela="simulador"><svg class="ico"><use href="#i-ajuste"/></svg>Simulador</button>
     <button data-tela="guia"><svg class="ico"><use href="#i-livro"/></svg>Guia</button>
     <button data-tela="historico"><svg class="ico"><use href="#i-relogio"/></svg>Minhas consultas</button>
-  </nav>
+  </div></nav>
 </header>
 
 <main id="main" tabindex="-1"></main>

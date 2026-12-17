@@ -4,7 +4,7 @@
    ========================================================= */
 'use strict';
 
-const VERSAO_APP = '1.0.2';
+const VERSAO_APP = '1.1.0';
 /* Rodando como app da web do Google Apps Script (igual ao Portaria S4)? */
 const NO_GOOGLE = /(^|\.)googleusercontent\.com$/.test(location.hostname);
 const CHAVE_HIST = 'rotacerta.historico';
@@ -628,7 +628,7 @@ function pintarBotaoTema() {
   const escuro = temaEscuroAtivo();
   $('#btnTema').innerHTML = ico(escuro ? 'sol' : 'lua');
   $('#btnTema').setAttribute('aria-label', escuro ? 'Usar tema claro' : 'Usar tema escuro');
-  document.querySelector('meta[name=theme-color]').content = escuro ? '#06201a' : '#0e3d30';
+  document.querySelector('meta[name=theme-color]').content = escuro ? '#101a2e' : '#ffffff';
 }
 function alternarTema() {
   const novo = temaEscuroAtivo() ? 'claro' : 'escuro';
