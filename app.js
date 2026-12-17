@@ -4,7 +4,7 @@
    ========================================================= */
 'use strict';
 
-const VERSAO_APP = '1.0.1';
+const VERSAO_APP = '1.0.2';
 /* Rodando como app da web do Google Apps Script (igual ao Portaria S4)? */
 const NO_GOOGLE = /(^|\.)googleusercontent\.com$/.test(location.hostname);
 const CHAVE_HIST = 'rotacerta.historico';
@@ -647,14 +647,17 @@ const btnInst = $('#btnInstalar');
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; btnInst.hidden = false; });
 addEventListener('appinstalled', () => { btnInst.hidden = true; toast('App instalado! Procure o ícone "Rota Certa".'); });
 const ehAndroid = /android/i.test(navigator.userAgent);
-if ((ehIOS || NO_GOOGLE) && !standalone()) btnInst.hidden = false;
+/* o botão "Instalar app" fica sempre visível no site; some só quando já está instalado */
+if (!standalone()) btnInst.hidden = false;
 function instalar() {
   if (pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar.userChoice.finally(() => { pedidoInstalar = null; }); return; }
   const passos = ehIOS
     ? `<h3>${ico('baixar')} Colocar no iPhone ou iPad</h3><ol><li>Abra o link do Rota Certa no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li></ol>`
     : ehAndroid
     ? `<h3>${ico('baixar')} Colocar no Android</h3><ol><li>Abra o link do Rota Certa no <b>Chrome</b>.</li><li>Toque no menu <b>⋮</b> (canto de cima).</li><li>Escolha <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>) e confirme.</li></ol>`
-    : `<h3>${ico('baixar')} Colocar no computador</h3><ol><li><b>Chrome:</b> menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Criar atalho</b> → marque <b>Abrir como janela</b> → <b>Criar</b>.</li><li><b>Edge:</b> menu <b>⋯</b> → <b>Aplicativos</b> → <b>Instalar este site como um aplicativo</b>.</li></ol><p class="mini">Aparece um ícone na área de trabalho e o Rota Certa abre na própria janela.</p>`;
+    : NO_GOOGLE
+    ? `<h3>${ico('baixar')} Colocar no computador</h3><ol><li><b>Chrome:</b> menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Criar atalho</b> → marque <b>Abrir como janela</b> → <b>Criar</b>.</li><li><b>Edge:</b> menu <b>⋯</b> → <b>Aplicativos</b> → <b>Instalar este site como um aplicativo</b>.</li></ol><p class="mini">Aparece um ícone na área de trabalho e o Rota Certa abre na própria janela.</p>`
+    : `<h3>${ico('baixar')} Instalar no computador</h3><ol><li><b>Chrome:</b> clique no ícone de instalar no fim da barra de endereço, ou menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>.</li><li><b>Edge:</b> menu <b>⋯</b> → <b>Aplicativos</b> → <b>Instalar este site como um aplicativo</b>.</li><li><b>Firefox ou outro navegador:</b> abra o endereço no Chrome ou no Edge para instalar.</li></ol><p class="mini">Aparece um ícone na área de trabalho e no menu Iniciar, e o Rota Certa abre na própria janela.</p>`;
   modal(`${passos}<p class="mini">Quando sair uma versão nova, ela aparece sozinha da próxima vez que abrir. Não precisa instalar de novo.</p>
     <div class="acoes"><button class="btn" data-acao="fecharModal">Entendi</button></div>`);
 }
