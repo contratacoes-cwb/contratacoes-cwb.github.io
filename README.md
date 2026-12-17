@@ -1,6 +1,6 @@
 # Rota Certa — Assistente de Contratações
 
-**https://rotacerta-cwb.github.io**
+**https://contratacoes-cwb.github.io**
 
 O Rota Certa diz qual é a **forma certa de contratar** pela Lei 14.133/2021: dispensa por valor, dispensas especiais, inexigibilidade, pregão ou concorrência. Você informa o objeto, a natureza e o valor estimado, e ele mostra:
 
@@ -20,11 +20,15 @@ Desenvolvido por Carlos Marcelo · © 2026
 
 | Onde | Como |
 |---|---|
-| **PC** | No Chrome ou no Edge, botão **Instalar app** no topo do site. Ou use o instalador `INSTALAR Rota Certa.cmd`. |
-| **Android** | Botão **Instalar app** no Chrome, ou o arquivo `Rota Certa.apk`. |
-| **iPhone/iPad** | No Safari: **Compartilhar → Adicionar à Tela de Início**. Ou o perfil `Rota Certa.mobileconfig`. |
+| **Android** | App de verdade: [`downloads/Rota-Certa-Android.apk`](downloads/Rota-Certa-Android.apk). Abre sem navegador e sem barra de endereço, e funciona **sem internet desde a primeira vez** (o app já vem com tudo dentro). |
+| **PC** | Instalador [`downloads/Rota-Certa-PC-Windows.zip`](downloads/Rota-Certa-PC-Windows.zip) → `INSTALAR Rota Certa.cmd`. Ou, no Chrome/Edge, botão **Instalar app** no topo do site. |
+| **iPhone/iPad** | No Safari: **Compartilhar → Adicionar à Tela de Início**. Ou o perfil [`downloads/Rota-Certa-iPhone.mobileconfig`](downloads/Rota-Certa-iPhone.mobileconfig). |
 
 As atualizações chegam sozinhas para todo mundo: ninguém precisa reinstalar.
+
+**Sem internet:** o app Android funciona offline sempre. No PC e no iPhone, funciona offline depois de abrir uma vez com internet. Sem internet, só o que depende da planilha (enviar consulta ao gerente, Área do gerente) espera a internet voltar; o resto funciona normalmente com a última versão guardada.
+
+> Quem tinha o app Android antigo (o que abria como link) deve **desinstalá-lo** e instalar o novo APK.
 
 ## Área do gerente
 
@@ -47,8 +51,10 @@ O que ele salva vale na hora para todos, no site e nos apps. Os dados ficam numa
 | `index.html` | A página, os ícones e a prévia do link |
 | `sw.js` | Atualização automática e modo offline |
 | `manifest.webmanifest` e os ícones `icon-*.png` | O que deixa o site instalável como app |
-| `.well-known/assetlinks.json` | Liga o app Android a este site (sem barra de endereço) |
 | `404.html` | Página para endereço errado |
+| `brasao.png` | Brasão de Curitiba (guardado aqui para funcionar sem internet) |
+| `downloads/` | APK do Android, instalador do PC e perfil do iPhone |
+| `codigo-android/` | Código do app Android (`codigo-android.zip`) e como gerar o APK |
 | `og.jpg` | Imagem da prévia quando o link é compartilhado |
 
 ## Como atualizar
@@ -61,7 +67,7 @@ O que ele salva vale na hora para todos, no site e nos apps. Os dados ficam numa
 2. Em `sw.js`, aumente a versão, por exemplo de `'1.2.0'` para `'1.2.1'`.
 3. Aqui no GitHub, clique em **Add file → Upload files**, envie os arquivos alterados e clique em **Commit changes**.
 
-Em cerca de 1 minuto o site atualiza. Quem já tem o app aberto vê o aviso **"Nova versão do Rota Certa disponível — Atualizar agora"**.
+Em cerca de 1 minuto o site atualiza (e o app Android pega a mudança sozinho na próxima vez que abrir com internet). Quem já tem o app aberto vê o aviso **"Nova versão do Rota Certa disponível — Atualizar agora"**.
 
 > **Todo início de ano:** o Governo Federal atualiza os limites pelo IPCA-E (art. 182 da Lei 14.133). Os valores de 2026 seguem o Decreto nº 12.807/2025. Em janeiro, atualize em **Área do gerente → Editar conteúdo → Limites de valor do ano**.
 

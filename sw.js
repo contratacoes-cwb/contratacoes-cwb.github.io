@@ -3,10 +3,10 @@
 
    AO PUBLICAR UMA MUDANÇA: aumente a VERSAO abaixo (ex.: '1.0.1').
    Todos os aparelhos recebem a nova versão sozinhos, sem reinstalar. */
-const VERSAO = '1.2.0';
+const VERSAO = '1.3.0';
 const CACHE = 'rotacerta-' + VERSAO;
 const ARQUIVOS = ['./', 'index.html', 'styles.css', 'regras.js', 'servidor.js', 'gerente.js', 'app.js', 'manifest.webmanifest',
-  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.ico', 'brasao.png'];
 const ESPERA_REDE_MS = 4000;
 
 self.addEventListener('install', e => {
@@ -43,7 +43,11 @@ function redePrimeiro(req) {
     let resolvido = false;
     const fim = r => { if (!resolvido && r) { resolvido = true; resolve(r); } };
     const t = setTimeout(() => doCache().then(fim), ESPERA_REDE_MS);
-    fetch(req).then(res => { clearTimeout(t); fim(guardar(req, res)); })
+    fetch(req).then(res => {
+      clearTimeout(t);
+      if (res.ok || res.type === 'opaque') return fim(guardar(req, res));
+      doCache().then(r => fim(r || res));
+    })
       .catch(() => { clearTimeout(t); doCache().then(r => { if (r) fim(r); else if (!resolvido) { resolvido = true; resolve(Response.error()); } }); });
   });
 }

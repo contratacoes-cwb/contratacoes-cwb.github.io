@@ -205,8 +205,8 @@ main:focus,main:focus-visible{outline:none}
 .opcao small{display:block;color:var(--suave);font-size:13.5px;margin-top:2px}
 .campo{margin-top:18px}
 .campo>label,.campo>.rotulo{display:block;font-weight:700;margin-bottom:8px}
-.campo input[type=text],.campo select{width:100%;border:2px solid var(--linha-forte);border-radius:12px;padding:12px 14px;background:var(--superficie-2);font-size:16px}
-.campo input[type=text]:focus,.campo select:focus{outline:none;border-color:var(--ipe);background:var(--superficie)}
+.campo input[type=text]:not(.campo-reais input),.campo select{width:100%;border:2px solid var(--linha-forte);border-radius:12px;padding:12px 14px;background:var(--superficie-2);font-size:16px}
+.campo input[type=text]:not(.campo-reais input):focus,.campo select:focus{outline:none;border-color:var(--ipe);background:var(--superficie)}
 .dica{display:flex;gap:10px;background:var(--info-bg);color:var(--info-tx);border-radius:12px;padding:12px 14px;font-size:14.5px;margin-top:14px}
 .dica .ico{margin-top:2px}
 .checks{display:grid;gap:10px;margin-top:16px}

@@ -4,7 +4,7 @@
    ========================================================= */
 'use strict';
 
-const VERSAO_APP = '1.2.0';
+const VERSAO_APP = '1.3.0';
 /* Rodando como app da web do Google Apps Script (igual ao Portaria S4)? */
 const NO_GOOGLE = /(^|\.)googleusercontent\.com$/.test(location.hostname);
 const CHAVE_HIST = 'rotacerta.historico';
@@ -809,10 +809,10 @@ function instalar() {
   const passos = ehIOS
     ? `<h3>${ico('baixar')} Colocar no iPhone ou iPad</h3><ol><li>Abra o link do Rota Certa no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li></ol>`
     : ehAndroid
-    ? `<h3>${ico('baixar')} Colocar no Android</h3><ol><li>Abra o link do Rota Certa no <b>Chrome</b>.</li><li>Toque no menu <b>⋮</b> (canto de cima).</li><li>Escolha <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>) e confirme.</li></ol>`
+    ? `<h3>${ico('baixar')} Instalar no Android</h3><p><a class="btn" href="downloads/Rota-Certa-Android.apk" download>${ico('baixar')} Baixar o app (APK)</a></p><ol><li>Toque em <b>Baixar o app</b> e abra o arquivo baixado.</li><li>Se o Android pedir, permita <b>instalar apps desta fonte</b>.</li><li>Toque em <b>Instalar</b>. O Rota Certa funciona com e sem internet.</li></ol><p class="mini">Se você tinha a versão antiga do app, desinstale-a antes.</p>`
     : NO_GOOGLE
     ? `<h3>${ico('baixar')} Colocar no computador</h3><ol><li><b>Chrome:</b> menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Criar atalho</b> → marque <b>Abrir como janela</b> → <b>Criar</b>.</li><li><b>Edge:</b> menu <b>⋯</b> → <b>Aplicativos</b> → <b>Instalar este site como um aplicativo</b>.</li></ol><p class="mini">Aparece um ícone na área de trabalho e o Rota Certa abre na própria janela.</p>`
-    : `<h3>${ico('baixar')} Instalar no computador</h3><ol><li><b>Chrome:</b> clique no ícone de instalar no fim da barra de endereço, ou menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>.</li><li><b>Edge:</b> menu <b>⋯</b> → <b>Aplicativos</b> → <b>Instalar este site como um aplicativo</b>.</li><li><b>Firefox ou outro navegador:</b> abra o endereço no Chrome ou no Edge para instalar.</li></ol><p class="mini">Aparece um ícone na área de trabalho e no menu Iniciar, e o Rota Certa abre na própria janela.</p>`;
+    : `<h3>${ico('baixar')} Instalar no computador</h3><ol><li><b>Chrome:</b> clique no ícone de instalar no fim da barra de endereço, ou menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>.</li><li><b>Edge:</b> menu <b>⋯</b> → <b>Aplicativos</b> → <b>Instalar este site como um aplicativo</b>.</li><li><b>Firefox ou outro navegador:</b> abra o endereço no Chrome ou no Edge para instalar.</li></ol><p><a class="btn sec" href="downloads/Rota-Certa-PC-Windows.zip" download>${ico('baixar')} Baixar instalador para Windows</a></p><p class="mini">Aparece um ícone na área de trabalho e no menu Iniciar, e o Rota Certa abre na própria janela.</p>`;
   modal(`${passos}<p class="mini">Quando sair uma versão nova, ela aparece sozinha da próxima vez que abrir. Não precisa instalar de novo.</p>
     <div class="acoes"><button class="btn" data-acao="fecharModal">Entendi</button></div>`);
 }
