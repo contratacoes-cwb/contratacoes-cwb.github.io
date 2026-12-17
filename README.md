@@ -7,7 +7,10 @@ O Rota Certa diz qual é a **forma certa de contratar** pela Lei 14.133/2021: di
 - a forma **mais compatível** com o caso, e a **compatibilidade de todas as outras**, cada uma com o **porquê** e a base legal;
 - o **passo a passo** (etapas que dá para marcar), os **riscos** e os **fundamentos** (lei e jurisprudência);
 - a **minuta da justificativa**, pronta para copiar para o processo;
-- um alerta de **fracionamento** quando a soma do ano passa do limite.
+- um alerta de **fracionamento** quando a soma do ano passa do limite;
+- orientações extras quando a contratação é **estratégica** (planejada no PCA, prioritária ou de grande impacto).
+
+Quem quiser pode, como opção a mais, **enviar a consulta para observação do gerente**. A resposta chega no próprio app, em *Minhas consultas*.
 
 Também tem consulta rápida, simulador de valores, guia com os valores do ano e histórico no próprio aparelho. Funciona sem internet depois do primeiro acesso e tem tema claro e escuro.
 
@@ -23,12 +26,23 @@ Desenvolvido por Carlos Marcelo · © 2026
 
 As atualizações chegam sozinhas para todo mundo: ninguém precisa reinstalar.
 
+## Área do gerente
+
+No rodapé do site, **Área do gerente** (com senha). Lá o gerente:
+
+- vê as **consultas enviadas para observação** e responde cada uma (quem enviou vê a resposta no app);
+- edita, sem programar, o **recado da tela inicial**, a **contratação estratégica**, os **prazos de referência**, os **limites de valor do ano** e o texto de cada **forma de contratar** (resumo, passo a passo, boas práticas, riscos e jurisprudência).
+
+O que ele salva vale na hora para todos, no site e nos apps. Os dados ficam numa planilha Google ("Rota Certa — Dados"), com histórico de cada alteração. A senha do gerente fica na aba **Config** dessa planilha.
+
 ## Arquivos
 
 | Arquivo | Para que serve |
 |---|---|
-| `regras.js` | **Valores da lei, prazos médios, passos, riscos, jurisprudência e minutas.** É o arquivo para atualizar todo ano. |
+| `regras.js` | **Valores padrão** da lei, prazos de referência, passos, riscos, jurisprudência, contratação estratégica e minutas. (O gerente pode mudar quase tudo isso pela Área do gerente.) |
 | `app.js` | As telas |
+| `servidor.js` | A ligação com a planilha Google (conteúdo editado pelo gerente e consultas para observação) |
+| `gerente.js` | A Área do gerente |
 | `styles.css` | O visual institucional (branco e azul, tema claro e escuro) |
 | `index.html` | A página, os ícones e a prévia do link |
 | `sw.js` | Atualização automática e modo offline |
@@ -39,13 +53,17 @@ As atualizações chegam sozinhas para todo mundo: ninguém precisa reinstalar.
 
 ## Como atualizar
 
-1. Altere o arquivo. Por exemplo: os valores do ano seguinte em `regras.js`, no bloco `LIMITES` (`ano`, `fonte` e os valores).
-2. Em `sw.js`, aumente a versão, por exemplo de `'1.1.2'` para `'1.1.3'`.
+**Textos, prazos e limites do ano:** pela **Área do gerente**, no próprio site. Não precisa mexer em arquivo.
+
+**Mudanças no programa:**
+
+1. Altere o arquivo.
+2. Em `sw.js`, aumente a versão, por exemplo de `'1.2.0'` para `'1.2.1'`.
 3. Aqui no GitHub, clique em **Add file → Upload files**, envie os arquivos alterados e clique em **Commit changes**.
 
 Em cerca de 1 minuto o site atualiza. Quem já tem o app aberto vê o aviso **"Nova versão do Rota Certa disponível — Atualizar agora"**.
 
-> **Todo início de ano:** o Governo Federal atualiza os limites pelo IPCA-E (art. 182 da Lei 14.133). Os valores de 2026 seguem o Decreto nº 12.807/2025.
+> **Todo início de ano:** o Governo Federal atualiza os limites pelo IPCA-E (art. 182 da Lei 14.133). Os valores de 2026 seguem o Decreto nº 12.807/2025. Em janeiro, atualize em **Área do gerente → Editar conteúdo → Limites de valor do ano**.
 
 ## Aviso
 

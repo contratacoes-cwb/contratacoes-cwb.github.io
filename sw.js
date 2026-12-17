@@ -3,9 +3,9 @@
 
    AO PUBLICAR UMA MUDANÇA: aumente a VERSAO abaixo (ex.: '1.0.1').
    Todos os aparelhos recebem a nova versão sozinhos, sem reinstalar. */
-const VERSAO = '1.1.3';
+const VERSAO = '1.2.0';
 const CACHE = 'rotacerta-' + VERSAO;
-const ARQUIVOS = ['./', 'index.html', 'styles.css', 'regras.js', 'app.js', 'manifest.webmanifest',
+const ARQUIVOS = ['./', 'index.html', 'styles.css', 'regras.js', 'servidor.js', 'gerente.js', 'app.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const ESPERA_REDE_MS = 4000;
 
@@ -61,5 +61,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
-  e.respondWith(url.origin === location.origin ? redePrimeiro(req) : cachePrimeiro(req));
+  if (url.origin === location.origin) return e.respondWith(redePrimeiro(req));
+  /* só o brasão vem de fora e fica guardado; o servidor Google (dados ao vivo) passa direto */
+  if (url.hostname === 'upload.wikimedia.org') e.respondWith(cachePrimeiro(req));
 });

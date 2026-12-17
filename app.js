@@ -4,11 +4,12 @@
    ========================================================= */
 'use strict';
 
-const VERSAO_APP = '1.1.3';
+const VERSAO_APP = '1.2.0';
 /* Rodando como app da web do Google Apps Script (igual ao Portaria S4)? */
 const NO_GOOGLE = /(^|\.)googleusercontent\.com$/.test(location.hostname);
 const CHAVE_HIST = 'rotacerta.historico';
 const CHAVE_TEMA = 'rotacerta.tema';
+const CHAVE_REMETENTE = 'rotacerta.remetente';
 const $ = s => document.querySelector(s);
 const main = $('#main');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,7 +39,7 @@ const LINHAS = [
 const novaConsulta = () => ({
   id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), criada: new Date().toISOString(),
   tipo: '', descricao: '', comum: true, valor: 0, somaAno: 0, dobro: false,
-  emergencia: false, deserta: false, exclusivo: false, notoria: false, credenciamento: false,
+  estrategica: '', emergencia: false, deserta: false, exclusivo: false, notoria: false, credenciamento: false,
   variosFornecedores: 'sim', checks: {}, minutas: {}
 });
 const st = {
@@ -92,6 +93,7 @@ async function copiar(texto, msg) {
 
 /* ---------- navegação ---------- */
 function ir(tela, opts = {}) {
+  if (st.tela === 'gerente' && tela !== 'gerente' && g.sujo) return seguro(() => ir(tela, opts));
   st.tela = tela;
   if (!opts.semHash && location.hash !== '#' + tela) { try { history.pushState(null, '', '#' + tela); } catch (e) {} }
   const ativa = tela === 'resultado' ? 'consulta' : tela;
@@ -109,11 +111,11 @@ window.addEventListener('popstate', () => {
   ir(t === 'resultado' && !st.d.tipo ? 'consulta' : t, { semHash: true });
 });
 
-const TELAS = { inicio: telaInicio, consulta: telaConsulta, resultado: telaResultado, simulador: telaSimulador, guia: telaGuia, historico: telaHistorico };
+const TELAS = { inicio: telaInicio, consulta: telaConsulta, resultado: telaResultado, simulador: telaSimulador, guia: telaGuia, historico: telaHistorico, gerente: telaGerente };
 function render(nova) {
   main.innerHTML = (TELAS[st.tela] || telaInicio)();
   main.classList.toggle('anima', !!nova);
-  if (st.tela === 'consulta' && matchMedia('(pointer:fine)').matches) { const f = main.querySelector('[data-foco]'); f && f.focus(); }
+  if (['consulta', 'gerente'].includes(st.tela) && matchMedia('(pointer:fine)').matches) { const f = main.querySelector('[data-foco]'); f && f.focus(); }
 }
 
 /* ================= INÍCIO ================= */
@@ -142,6 +144,8 @@ function telaInicio() {
     </div>
   </section>
 
+  ${RECADO.texto ? `<section class="recado" aria-label="Recado do gerente">${ico('chat')}<div><b>Recado do gerente</b><p>${quebras(RECADO.texto)}</p></div></section>` : ''}
+
   <section class="linhas-mapa">
     <h2 class="titulo-sec">As 5 linhas para contratar</h2>
     <div class="linhas">
@@ -149,7 +153,7 @@ function telaInicio() {
       <button class="linha-card" data-linha="${l.cor}" data-acao="verLinha" data-v="${l.rota}">
         <b><span class="bolinha"></span>${esc(l.nome)}</b>
         <p>${esc(l.txt)}</p>
-        <span class="num">${p.min}–${p.max} dias em média</span>
+        <span class="num">${p.min}–${p.max} dias · referência</span>
       </button>`; }).join('')}
     </div>
   </section>
@@ -256,6 +260,11 @@ function passoSituacao() {
   return `
   <h2 class="pergunta">Alguma situação especial?</h2>
   <p class="sub" style="margin:0">Marque só o que for verdade <b>e puder ser comprovado</b>. Se nada se aplica, é só seguir.</p>
+  <div class="campo estr-pergunta">
+    <span class="rotulo">${ico('alvo')} É uma contratação estratégica?</span>
+    <p class="mini">Prevista no planejamento da Prefeitura (Plano de Contratações Anual), prioritária ou de grande impacto para o serviço público.</p>
+    <div class="seg" role="group" aria-label="É uma contratação estratégica?">${[['sim', 'Sim'], ['nao', 'Não'], ['naosei', 'Não sei']].map(([v, n]) => `<button class="${st.d.estrategica === v ? 'sel' : ''}" data-acao="estrat" data-v="${v}" aria-pressed="${st.d.estrategica === v}">${n}</button>`).join('')}</div>
+  </div>
   <div class="campo"><span class="rotulo">Existem vários fornecedores que podem atender?</span><div class="seg" role="group">${forn}</div></div>
   <div class="checks">
     ${c('emergencia', 'Emergência ou calamidade', 'Se não contratar já, há risco a pessoas, serviços, obras ou bens.')}
@@ -291,12 +300,18 @@ function telaResultado() {
     <p class="porque">${esc(r.principal.motivo)}</p>
     <div class="chips">
       <span class="chip">${ico('balanca')}${esc(baseDe(r.principal.rota, d.tipo))}</span>
-      <span class="chip">${ico('relogio')}${prazo.min} a ${prazo.max} dias em média</span>
+      <span class="chip">${ico('relogio')}${prazo.min} a ${prazo.max} dias (prazo de referência)</span>
+      ${d.estrategica === 'sim' ? `<span class="chip">${ico('alvo')}Contratação estratégica</span>` : ''}
       ${ehLicitacao(r.principal.rota) ? `<span class="chip">${ico('doc')}Edital: mínimo ${r.publicacao.dias} dias úteis (${r.publicacao.ref})</span>` : ''}
     </div>
   </section>
 
+  ${respostaGerente(d)}
+
   ${r.alertas.map(a => `<div class="alerta ${a[0]}" role="note">${ico(a[0] === 'info' ? 'info' : 'alerta')}<div><b>${esc(a[1])}</b>${esc(a[2])}</div></div>`).join('')}
+
+  ${d.estrategica === 'naosei' ? `<div class="alerta info" role="note">${ico('info')}<div><b>Não sabe se é estratégica?</b>Veja se a contratação está no Plano de Contratações Anual do órgão (art. 12, VII) ou pergunte ao gerente. Se for, o planejamento precisa de mais cuidado.</div></div>` : ''}
+  ${d.estrategica === 'sim' ? cartaoEstrategica('Você indicou que é') : ''}
 
   <div class="res-grade">
     <div class="pilha">
@@ -306,6 +321,7 @@ function telaResultado() {
           <dt>Objeto</dt><dd>${esc(t.titulo)}${d.descricao ? ' — ' + esc(d.descricao) : ''}</dd>
           ${PERGUNTA_COMUM.includes(d.tipo) ? `<dt>Natureza</dt><dd>${d.comum ? 'Comum' : 'Especial'}</dd>` : ''}
           <dt>Valor estimado</dt><dd class="num">${fmt(d.valor)}</dd>
+          <dt>Estratégica</dt><dd>${({ sim: 'Sim', nao: 'Não', naosei: 'Não sei' })[d.estrategica] || 'Não informado'}</dd>
           ${d.somaAno ? `<dt>Já gasto no ano</dt><dd class="num">${fmt(d.somaAno)}</dd>` : ''}
           <dt>Limite de dispensa</dt><dd class="num">${fmt(r.limite)}</dd>
         </dl>
@@ -324,6 +340,7 @@ function telaResultado() {
         <p class="mini" style="margin:0 0 10px">O requisito que o seu caso não atende, com a base legal.</p>
         <div class="outras">${r.opcoes.filter(o => o.status === 'naocabe').map(cartaoOpcao(sel)).join('')}</div>
       </div>
+      ${cartaoEnvio(d)}
     </div>
 
     <div class="card" data-linha="${R.cor}">
@@ -389,12 +406,14 @@ function resumoTexto() {
     'ROTA CERTA — Assistente de Contratações · Prefeitura de Curitiba',
     `Objeto: ${tipoDe(d.tipo).titulo}${d.descricao ? ' — ' + d.descricao : ''}`,
     `Valor estimado: ${fmt(d.valor)}${d.somaAno ? ` (já gasto no ano com o mesmo ramo: ${fmt(d.somaAno)})` : ''}`,
+    `Contratação estratégica: ${({ sim: 'sim', nao: 'não', naosei: 'não sabe' })[d.estrategica] || 'não informado'}`,
     '',
     `Forma mais compatível: ${P.nome}`,
     `Por quê: ${r.principal.motivo}`,
     `Base legal: ${baseDe(r.principal.rota, d.tipo)}`,
-    `Prazo médio: ${pr.min} a ${pr.max} dias`,
+    `Prazo de referência: ${pr.min} a ${pr.max} dias`,
     ...r.alertas.map(a => `Atenção — ${a[1]}: ${a[2]}`),
+    ...(d.estrategica === 'sim' ? ['', `${ESTRATEGICA.titulo} — pontos de atenção:`, ...ESTRATEGICA.pontos.map(p => `• ${p[0]}: ${p[1]} (${p[2]})`)] : []),
     '',
     'Também compatíveis:',
     ...(r.opcoes.some(o => o.status === 'possivel')
@@ -409,6 +428,122 @@ function resumoTexto() {
     '',
     'Ferramenta de apoio. Não substitui o parecer jurídico (art. 53).'
   ].join('\n');
+}
+
+/* ================= CONTRATAÇÃO ESTRATÉGICA ================= */
+function cartaoEstrategica(kicker) {
+  const E = ESTRATEGICA;
+  return `
+  <section class="card estrategica">
+    <div class="estr-cab"><span class="estr-ic">${ico('alvo')}</span><div><div class="kicker">${esc(kicker)}</div><h2>${esc(E.titulo)}</h2></div></div>
+    ${E.texto ? `<p class="sub">${esc(E.texto)}</p>` : ''}
+    ${E.pontos.length ? `<ol class="estr-pontos">${E.pontos.map(p => `<li><b>${esc(p[0])}</b><span>${esc(p[1])}</span>${p[2] ? `<span class="ref">${esc(p[2])}</span>` : ''}</li>`).join('')}</ol>` : ''}
+  </section>`;
+}
+
+/* ================= CONSULTA PARA OBSERVAÇÃO (opcional) ================= */
+function respostaGerente(d) {
+  const e = d.enviada;
+  if (!e || !e.resposta) return '';
+  if (!e.lida) { e.lida = true; setTimeout(() => salvarHist(d)); }
+  return `<section class="obs-gerente" aria-label="Observação do gerente">
+    <span class="obs-ic">${ico('chat')}</span>
+    <div><div class="kicker">Observação do gerente${e.respondida_em ? ' · ' + esc(dataHora(e.respondida_em)) : ''}</div><p>${quebras(e.resposta)}</p></div>
+  </section>`;
+}
+function cartaoEnvio(d) {
+  if (!API_URL) return '';
+  const e = d.enviada;
+  if (e) return `
+    <div class="card envio-card nao-imprimir">
+      <h2>${ico(e.resposta ? 'chat' : 'enviar')} ${e.resposta ? 'Observação recebida' : 'Enviada para observação'}</h2>
+      <p class="sub">${e.resposta ? 'O gerente respondeu: a observação está no topo desta página.' : `Enviada em ${esc(dataHora(e.em))}. Quando o gerente responder, a observação aparece aqui e em <b>Minhas consultas</b>.`}</p>
+      <button class="btn sec" data-acao="enviarGerente">${ico('enviar')} Enviar de novo</button>
+    </div>`;
+  return `
+    <div class="card envio-card nao-imprimir">
+      <h2>${ico('chat')} Quer a observação do gerente?</h2>
+      <p class="sub">Opcional. A consulta acima já está completa. Se quiser que o gerente analise o seu caso, envie para observação: a resposta chega aqui mesmo, no Rota Certa.</p>
+      <button class="btn sec" data-acao="enviarGerente">${ico('enviar')} Enviar consulta para observação</button>
+    </div>`;
+}
+function abrirEnvio() {
+  let r = {};
+  try { r = JSON.parse(localStorage.getItem(CHAVE_REMETENTE)) || {}; } catch (e) {}
+  modal(`
+    <form id="fEnvio" class="form-envio">
+      <h3>${ico('enviar')} Enviar consulta para observação</h3>
+      <p class="sub">O gerente recebe esta consulta completa, com o resultado, e responde pelo próprio Rota Certa.</p>
+      <div class="campo"><label for="eNome">Seu nome</label><input type="text" id="eNome" name="nome" maxlength="120" autocomplete="name" required value="${esc(r.nome || '')}"></div>
+      <div class="campo"><label for="eSetor">Secretaria ou setor</label><input type="text" id="eSetor" name="setor" maxlength="160" autocomplete="organization" value="${esc(r.setor || '')}" placeholder="Ex.: SMAP · Departamento de Compras"></div>
+      <div class="campo"><label for="eContato">E-mail ou telefone <span class="mini">(opcional)</span></label><input type="text" id="eContato" name="contato" maxlength="160" autocomplete="email" value="${esc(r.contato || '')}"></div>
+      <div class="campo"><label for="eMsg">O que você quer que o gerente observe? <span class="mini">(opcional)</span></label><textarea id="eMsg" name="mensagem" rows="3" maxlength="3000" placeholder="Ex.: Já existe ata de registro de preços para isso? O prazo cabe até março?"></textarea></div>
+      <div class="acoes"><button type="button" class="btn sec" data-acao="fecharModal">Cancelar</button><button type="submit" class="btn acao" id="eEnviar">${ico('enviar')} Enviar</button></div>
+    </form>`);
+  const n = $('#eNome'); (n.value ? $('#eMsg') : n).focus();
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'fEnvio') return;
+  e.preventDefault();
+  const f = e.target, b = $('#eEnviar');
+  const rem = { nome: f.nome.value.trim(), setor: f.setor.value.trim(), contato: f.contato.value.trim() };
+  if (!rem.nome) { f.nome.focus(); return; }
+  try { localStorage.setItem(CHAVE_REMETENTE, JSON.stringify(rem)); } catch (x) {}
+  const d = st.d, r = analisar(d);
+  const marcadas = [['emergencia', 'Emergência'], ['deserta', 'Licitação deserta ou fracassada'], ['exclusivo', 'Fornecedor exclusivo'], ['notoria', 'Notória especialização'], ['credenciamento', 'Credenciamento']].filter(([k]) => d[k]).map(x => x[1]);
+  marcadas.push('Vários fornecedores: ' + ({ sim: 'sim', nao: 'não, só um', naosei: 'não sabe' })[d.variosFornecedores]);
+  b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    const j = await api('enviarSituacao', { dados: Object.assign({}, rem, {
+      mensagem: f.mensagem.value.trim(),
+      objeto: tipoDe(d.tipo).titulo, descricao: d.descricao,
+      natureza: PERGUNTA_COMUM.includes(d.tipo) ? (d.comum ? 'Comum' : 'Especial') : '—',
+      valor: d.valor, soma_ano: d.somaAno,
+      estrategica: ({ sim: 'Sim', nao: 'Não', naosei: 'Não sabe' })[d.estrategica] || 'Não informado',
+      situacoes: marcadas.join(' · '),
+      forma_recomendada: ROTAS[r.principal.rota].nome,
+      resumo: resumoTexto()
+    }) });
+    d.enviada = { id: j.id, em: new Date().toISOString(), status: 'nova', resposta: '' };
+    salvarHist(d); fecharModal(); render();
+    toast('Consulta enviada para observação. A resposta aparece aqui no app.', null, null, 5000);
+  } catch (err) {
+    b.disabled = false; b.innerHTML = `${ico('enviar')} Tentar de novo`;
+    toast(err.message, null, null, 6000);
+  }
+});
+
+function abrirConsulta(id) {
+  const x = historico().find(h => h.id === id);
+  if (!x) return;
+  st.d = Object.assign(novaConsulta(), x); st.rotaSel = null; st.aba = 'trajeto';
+  ir('resultado');
+}
+
+/* busca as observações do gerente das consultas enviadas por este aparelho */
+async function atualizarRespostas() {
+  if (!API_URL) return;
+  const ids = historico().filter(x => x.enviada && x.enviada.id).map(x => x.enviada.id);
+  if (!ids.length) return;
+  let j;
+  try { j = await api('respostas', { ids }); } catch (e) { return; }
+  const h = historico(), novas = [];
+  let mudou = false;
+  (j.respostas || []).forEach(r => {
+    const x = h.find(y => y.enviada && y.enviada.id === r.id);
+    if (!x) return;
+    const resp = String(r.resposta || ''), antes = x.enviada.resposta || '';
+    if (resp === antes && x.enviada.status === r.status) return;
+    mudou = true;
+    Object.assign(x.enviada, { status: r.status, resposta: resp, respondida_em: r.respondida_em || '' });
+    if (resp && resp !== antes) { x.enviada.lida = false; novas.push(x); }
+  });
+  if (!mudou) return;
+  gravarHist(h);
+  const atual = h.find(y => y.id === st.d.id);
+  if (atual && atual.enviada) st.d.enviada = atual.enviada;
+  if (novas.length) toast(novas.length > 1 ? `O gerente respondeu ${novas.length} consultas suas.` : 'O gerente respondeu a sua consulta.', 'Ver', () => abrirConsulta(novas[0].id), 10000);
+  if (['historico', 'resultado'].includes(st.tela) && !document.activeElement.matches('textarea, input')) render();
 }
 
 /* ================= SIMULADOR ================= */
@@ -451,7 +586,7 @@ function simSaida() {
     <div class="rot"><span><span class="bolinha" data-linha="dispensa"></span>Dispensa até ${fmt(r.limite)}</span><span><span class="bolinha" data-linha="pregao"></span>Licitação</span></div>
   </div>
   <div class="kpis">
-    <div class="kpi"><span class="mini">Prazo médio</span><b>${pr.min}–${pr.max} dias</b></div>
+    <div class="kpi"><span class="mini">Prazo de referência</span><b>${pr.min}–${pr.max} dias</b></div>
     <div class="kpi"><span class="mini">${ehLicitacao(r.principal.rota) ? 'Edital publicado' : 'Aviso de dispensa'}</span><b>${ehLicitacao(r.principal.rota) ? `${r.publicacao.dias} dias úteis` : '3 dias úteis'}</b></div>
     <div class="kpi"><span class="mini">${falta >= 0 ? 'Margem até o limite' : 'Acima do limite'}</span><b>${fmt(Math.abs(falta))}</b></div>
   </div>
@@ -491,8 +626,10 @@ function telaGuia() {
     </div>
     <div class="card">
       <h2>As formas de contratar</h2>
-      ${Object.entries(ROTAS).map(([k, R]) => `<div class="bloco" id="rota-${k}" data-linha="${R.cor}" style="border-left:5px solid var(--lc)"><b><span class="bolinha"></span>${esc(R.nome)}</b>${esc(R.resumo)}<br><span class="ref">${esc(R.base)}</span> <span class="mini">· ${PRAZOS[R.prazo].min}–${PRAZOS[R.prazo].max} dias em média</span></div>`).join('')}
+      ${Object.entries(ROTAS).map(([k, R]) => `<div class="bloco" id="rota-${k}" data-linha="${R.cor}" style="border-left:5px solid var(--lc)"><b><span class="bolinha"></span>${esc(R.nome)}</b>${esc(R.resumo)}<br><span class="ref">${esc(R.base)}</span> <span class="mini">· ${PRAZOS[R.prazo].min}–${PRAZOS[R.prazo].max} dias (referência)</span></div>`).join('')}
+      <p class="mini" style="margin-bottom:0">${ico('relogio')} Os prazos são <b>referências</b> da rotina da Prefeitura, do início do processo à contratação. A lei não fixa esses prazos; o gerente os ajusta conforme a realidade.</p>
     </div>
+    ${cartaoEstrategica('Quando a contratação é')}
     <div class="card">
       <h2>Glossário</h2>
       <dl class="glossario">${GLOSSARIO.map(g => `<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('')}</dl>
@@ -513,7 +650,8 @@ function telaHistorico() {
     const t = tipoDe(x.tipo);
     return `<div class="hist" data-linha="${P ? P.cor : 'dispensa'}">
       <div class="txt"><span class="bolinha"></span><div><b>${t ? esc(t.titulo) : ''}${x.descricao ? ' — ' + esc(x.descricao) : ''}</b>
-      <span class="mini num">${fmt(x.valor)} · ${P ? esc(P.curto) : ''} · ${new Date(x.criada).toLocaleDateString('pt-BR')}</span></div></div>
+      <span class="mini num">${fmt(x.valor)} · ${P ? esc(P.curto) : ''} · ${new Date(x.criada).toLocaleDateString('pt-BR')}</span>
+      ${x.enviada ? (x.enviada.resposta ? `<span class="pill ${x.enviada.lida ? 'st-respondida' : 'st-nova'}">${ico('chat')}${x.enviada.lida ? 'Observação do gerente' : 'Nova observação do gerente'}</span>` : `<span class="pill st-vista">${ico('enviar')}Enviada para observação</span>`) : ''}</div></div>
       <div style="display:flex;gap:8px"><button class="btn sec" data-acao="abrirHist" data-v="${esc(x.id)}">Abrir</button>
       <button class="btn sec" data-acao="apagarHist" data-v="${esc(x.id)}" aria-label="Apagar consulta">${ico('lixo')}</button></div></div>`;
   }).join('') : `<div class="card vazio">${ico('relogio')}<p>Nenhuma consulta ainda.</p><button class="btn acao" data-acao="nova">${ico('rota')} Fazer a primeira</button></div>`}`;
@@ -536,6 +674,8 @@ document.addEventListener('click', e => {
       render(); break;
     case 'comum': st.d.comum = v === 'true'; render(); break;
     case 'forn': st.d.variosFornecedores = v; render(); break;
+    case 'estrat': st.d.estrategica = st.d.estrategica === v ? '' : v; render(); break;
+    case 'enviarGerente': abrirEnvio(); break;
     case 'avancar': st.passo++; render(true); break;
     case 'voltar': st.passo = Math.max(0, st.passo - 1); render(true); break;
     case 'ver':
@@ -556,7 +696,7 @@ document.addEventListener('click', e => {
     }
     case 'copiarMinuta': copiar($('#minuta').value, 'Minuta copiada. Cole no processo e complete os [colchetes].'); break;
     case 'refazerMinuta': delete st.d.minutas[st.rotaSel || analisar(st.d).principal.rota]; salvarHist(st.d); render(); break;
-    case 'abrirHist': { const x = historico().find(h => h.id === v); if (x) { st.d = Object.assign(novaConsulta(), x); st.rotaSel = null; st.aba = 'trajeto'; ir('resultado'); } break; }
+    case 'abrirHist': abrirConsulta(v); break;
     case 'apagarHist': {
       const x = historico().find(h => h.id === v); if (!x) break;
       const t = tipoDe(x.tipo);
@@ -708,4 +848,12 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !NO_GOOGLE)
 (() => {
   const h = location.hash.slice(1);
   ir(TELAS[h] && h !== 'resultado' ? h : 'inicio', { semHash: true });
+  pintarBotaoGerente();
+  const sincronizar = () => {
+    buscarConteudo().then(mudou => { if (mudou && !['consulta', 'gerente'].includes(st.tela)) render(); }).catch(() => {});
+    atualizarRespostas();
+  };
+  sincronizar();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - ultimaBusca > 3 * 60 * 1000) sincronizar(); });
+  addEventListener('online', sincronizar);
 })();

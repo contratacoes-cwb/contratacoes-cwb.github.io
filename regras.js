@@ -2,10 +2,10 @@
    Assistente de Contratações — regras (Lei 14.133/2021)
    © 2026 Rota Certa. Todos os direitos reservados.
 
-   ESTE É O ARQUIVO PARA ATUALIZAR TODO ANO.
-   Os valores mudam por decreto (atualização pelo IPCA-E, art. 182).
-   Troque os números em LIMITES, mude a VERSAO em sw.js e publique:
-   todos os aparelhos recebem a mudança sozinhos.
+   Os valores mudam todo ano por decreto (atualização pelo IPCA-E, art. 182).
+   O gerente atualiza os limites, prazos e textos no próprio app
+   (Área do gerente) e todos os aparelhos recebem na hora.
+   Os valores abaixo são o PADRÃO, usado quando nada foi editado.
    ========================================================= */
 'use strict';
 
@@ -20,8 +20,9 @@ const LIMITES = {
   grandeVulto: 261968421.04        // art. 6º, XXII — obras, serviços e fornecimentos de grande vulto
 };
 
-/* Prazos médios internos (em dias corridos). São estimativas da rotina —
-   ajuste conforme a realidade da sua secretaria. */
+/* Prazos de REFERÊNCIA (em dias corridos), do início do processo à contratação.
+   A lei não fixa esses prazos: são exemplos da rotina, que o gerente ajusta
+   no próprio app (Área do gerente) conforme a realidade da Prefeitura. */
 const PRAZOS = {
   dispensaValor:   { min: 15, max: 30 },
   dispensaEmerg:   { min: 3,  max: 15 },
@@ -455,7 +456,10 @@ const GLOSSARIO = [
   ['ETP', 'Estudo Técnico Preliminar: mostra o problema, as soluções possíveis e a escolhida. Art. 18, § 1º.'],
   ['Termo de Referência', 'Documento que descreve o objeto, quantidades, prazos e condições. Art. 6º, XXIII.'],
   ['PNCP', 'Portal Nacional de Contratações Públicas, onde os atos devem ser divulgados. Art. 174.'],
-  ['Ata de Registro de Preços', 'Registra preços para contratações futuras, conforme a necessidade. Arts. 82 a 86.']
+  ['Ata de Registro de Preços', 'Registra preços para contratações futuras, conforme a necessidade. Arts. 82 a 86.'],
+  ['Plano de Contratações Anual (PCA)', 'Lista do que o órgão pretende contratar no ano, feita com antecedência para planejar e evitar contratações picadas. Art. 12, VII.'],
+  ['Contratação estratégica', 'Contratação planejada, prioritária ou de grande impacto. Usa a mesma forma de contratar, com planejamento mais cuidadoso (ETP completo, riscos, demanda do ano inteiro).'],
+  ['Prazo de referência', 'Tempo que cada forma de contratar costuma levar na Prefeitura. Não está na lei; o gerente ajusta conforme a realidade.']
 ];
 
 /* ---------- Minuta de justificativa (modelo para o processo) ---------- */
@@ -523,6 +527,10 @@ function gerarJustificativa(d, r, rota) {
   };
   (par[rota] || (() => {}))();
   L.push('');
+  if (d.estrategica === 'sim') {
+    L.push('Trata-se de contratação estratégica para a Administração, prevista no Plano de Contratações Anual [indicar o item], cujo planejamento considerou a demanda de todo o exercício e os riscos envolvidos (arts. 12, VII, e 18, X, da Lei nº 14.133/2021).');
+    L.push('');
+  }
   if (rota !== 'pregao' && rota !== 'concorrencia' && rota !== 'concorrenciaTec') {
     L.push('O processo foi instruído com os documentos exigidos pelo art. 72 da Lei nº 14.133/2021, inclusive a razão da escolha do contratado e a justificativa de preço, e o ato que autoriza a contratação direta será divulgado em sítio eletrônico oficial (art. 72, parágrafo único).');
     L.push('');
@@ -533,3 +541,30 @@ function gerarJustificativa(d, r, rota) {
   L.push('[Cargo / matrícula]');
   return L.join('\n');
 }
+
+/* ---------- Contratação estratégica ----------
+   Mostrada quando a pessoa diz que a contratação é estratégica (planejada,
+   prioritária ou de grande impacto). O gerente pode editar no app. */
+const ESTRATEGICA = {
+  titulo: 'Contratação estratégica',
+  texto: 'Contratação prevista no planejamento da Prefeitura, prioritária ou de grande impacto para o serviço público. A forma de contratar é a mesma, mas o planejamento precisa ser mais cuidadoso. Confira os pontos abaixo.',
+  pontos: [
+    ['Plano de Contratações Anual (PCA)', 'Confira se a contratação está prevista no PCA do órgão. Se não estiver, justifique a inclusão.', 'art. 12, VII'],
+    ['Estudo Técnico Preliminar completo', 'Não dispense o ETP: mostre a necessidade, as soluções do mercado, as quantidades e por que a solução escolhida é a melhor.', 'art. 18, § 1º'],
+    ['Análise de riscos', 'Faça o mapa de riscos e, se couber, a matriz de alocação de riscos no edital e no contrato.', 'art. 18, X; art. 22'],
+    ['Demanda do ano inteiro', 'Planeje a quantidade total do exercício, para não contratar em partes e cair no fracionamento.', 'art. 75, § 1º'],
+    ['Registro de preços', 'Se a demanda é frequente ou incerta, avalie a Ata de Registro de Preços.', 'arts. 82 a 86'],
+    ['Contrato de longa duração', 'Serviços e fornecimentos contínuos podem ter vigência de até 5 anos, prorrogável até 10, se for vantajoso.', 'arts. 106 e 107'],
+    ['Gestão e fiscalização', 'Designe gestor e fiscal capacitados e defina no termo de referência como o resultado será medido.', 'art. 7º; art. 117']
+  ]
+};
+
+/* Recado do gerente na tela inicial (vazio = sem recado). Editável no app. */
+const RECADO = { texto: '' };
+
+/* Nomes dos prazos de referência, para a tela de edição do gerente */
+const NOMES_PRAZO = {
+  dispensaValor: 'Dispensa por valor', dispensaEmerg: 'Dispensa emergencial', dispensaDeserta: 'Dispensa (licitação deserta ou fracassada)',
+  inexigibilidade: 'Inexigibilidade', credenciamento: 'Credenciamento', pregao: 'Pregão',
+  concorrencia: 'Concorrência', concorrenciaTec: 'Concorrência (técnica e preço)'
+};

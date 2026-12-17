@@ -80,6 +80,17 @@
     <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
     <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M12 20h.01M19 13a10 10 0 0 0-3.5-2.2M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/></symbol>
   </defs>
+    <symbol id="i-alvo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+    <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></symbol>
+    <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></symbol>
+    <symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.8-3.6L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.8 3.6L20 15"/><path d="M20 20v-5h-5"/></symbol>
+    <symbol id="i-gerente" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16a4.5 4.5 0 0 1 8 0"/></symbol>
+    <symbol id="i-olho" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-cima" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-planilha" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></symbol>
 </svg>
 
 <header class="topo">
@@ -92,6 +103,7 @@
     <div class="topo-acoes">
       <span class="status-rede" role="status"><svg class="ico"><use href="#i-offline"/></svg> Offline</span>
       <button class="btn-icone" id="btnTema" data-acao="tema" aria-label="Alternar tema claro/escuro" title="Tema claro/escuro"><svg class="ico"><use href="#i-lua"/></svg></button>
+      <button class="btn-gerente" id="btnGerente" data-tela-ir="gerente" title="Área do gerente" hidden><svg class="ico"><use href="#i-gerente"/></svg><span>Gerente</span><b class="contador" id="contaNovas" hidden></b></button>
       <button class="btn-instalar" id="btnInstalar" data-acao="instalar" aria-label="Instalar app" title="Instalar o Rota Certa neste aparelho" hidden><svg class="ico"><use href="#i-baixar"/></svg><span>Instalar app</span></button>
     </div>
   </div>
@@ -109,6 +121,7 @@
 <footer class="creditos">
   <b>Rota Certa</b> · Assistente de Contratações · © 2026
   <small>Desenvolvido por <b>Carlos Marcelo</b></small>
+  <button class="link-gerente" data-tela-ir="gerente"><svg class="ico"><use href="#i-cadeado"/></svg>Área do gerente</button>
   <small id="versaoTxt" hidden></small>
 </footer>
 
@@ -124,6 +137,8 @@
 <div id="modalRaiz"></div>
 
 <script src="regras.js"></script>
+<script src="servidor.js"></script>
+<script src="gerente.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
