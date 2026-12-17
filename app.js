@@ -4,7 +4,7 @@
    ========================================================= */
 'use strict';
 
-const VERSAO_APP = '1.1.1';
+const VERSAO_APP = '1.1.2';
 /* Rodando como app da web do Google Apps Script (igual ao Portaria S4)? */
 const NO_GOOGLE = /(^|\.)googleusercontent\.com$/.test(location.hostname);
 const CHAVE_HIST = 'rotacerta.historico';
@@ -672,7 +672,7 @@ function rede() { document.body.classList.toggle('offline', !navigator.onLine); 
 addEventListener('online', rede); addEventListener('offline', rede); rede();
 
 $('#brasao').addEventListener('error', function () {
-  this.outerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0e3d30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Prefeitura de Curitiba"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
+  this.outerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0a2a5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Prefeitura de Curitiba"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
 });
 
 $('#versaoTxt').textContent = `Versão ${VERSAO_APP} · valores de ${LIMITES.ano}`;
