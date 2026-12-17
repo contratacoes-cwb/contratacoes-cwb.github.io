@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.rotacerta_cwb.twa",
+      "sha256_cert_fingerprints": [
+        "CF:A5:79:4B:E9:27:FB:F4:CD:2B:A8:93:B7:0B:83:C6:27:4E:0C:FC:96:6A:35:19:B3:C8:24:76:08:DA:B6:D6"
+      ]
+    }
+  }
+]
