@@ -1,0 +1,24 @@
+{
+  "name": "Rota Certa — Assistente de Contratações",
+  "short_name": "Rota Certa",
+  "description": "Descubra a forma certa de contratar pela Lei 14.133/2021: dispensa, inexigibilidade, pregão ou concorrência — com passo a passo, riscos e minuta de justificativa.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e3d30",
+  "theme_color": "#0e3d30",
+  "orientation": "any",
+  "categories": ["business", "productivity", "government"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nova consulta", "short_name": "Consulta", "url": "./index.html#consulta", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Simulador de valores", "short_name": "Simular", "url": "./index.html#simulador", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
