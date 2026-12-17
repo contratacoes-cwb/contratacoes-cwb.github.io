@@ -21,7 +21,7 @@ Desenvolvido por Carlos Marcelo · © 2026
 | Onde | Como |
 |---|---|
 | **Android** | App de verdade: [`downloads/Rota-Certa-Android.apk`](downloads/Rota-Certa-Android.apk). Abre sem navegador e sem barra de endereço, e funciona **sem internet desde a primeira vez** (o app já vem com tudo dentro). |
-| **PC** | Instalador [`downloads/Rota-Certa-PC-Windows.zip`](downloads/Rota-Certa-PC-Windows.zip) → `INSTALAR Rota Certa.cmd`. Ou, no Chrome/Edge, botão **Instalar app** no topo do site. |
+| **PC** | Instalador [`downloads/Instalar-Rota-Certa-PC.exe`](downloads/Instalar-Rota-Certa-PC.exe): dois cliques e pronto (cria o ícone na Área de Trabalho e no Menu Iniciar; para remover, use "Aplicativos instalados" do Windows). Ou, no Chrome/Edge, botão **Instalar app** no topo do site. |
 | **iPhone/iPad** | No Safari: **Compartilhar → Adicionar à Tela de Início**. Ou o perfil [`downloads/Rota-Certa-iPhone.mobileconfig`](downloads/Rota-Certa-iPhone.mobileconfig). |
 
 As atualizações chegam sozinhas para todo mundo: ninguém precisa reinstalar.
@@ -55,6 +55,7 @@ O que ele salva vale na hora para todos, no site e nos apps. Os dados ficam numa
 | `brasao.png` | Brasão de Curitiba (guardado aqui para funcionar sem internet) |
 | `downloads/` | APK do Android, instalador do PC e perfil do iPhone |
 | `codigo-android/` | Código do app Android (`codigo-android.zip`) e como gerar o APK |
+| `codigo-pc/` | Código do instalador do PC (`RotaCerta.cs`); o jeito de compilar está no começo do arquivo |
 | `og.jpg` | Imagem da prévia quando o link é compartilhado |
 
 ## Como atualizar
