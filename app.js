@@ -4,7 +4,7 @@
    ========================================================= */
 'use strict';
 
-const VERSAO_APP = '1.1.2';
+const VERSAO_APP = '1.1.3';
 /* Rodando como app da web do Google Apps Script (igual ao Portaria S4)? */
 const NO_GOOGLE = /(^|\.)googleusercontent\.com$/.test(location.hostname);
 const CHAVE_HIST = 'rotacerta.historico';
@@ -647,10 +647,19 @@ pintarBotaoTema();
 
 /* ================= INSTALAR / OFFLINE / ATUALIZAÇÃO ================= */
 let pedidoInstalar = null;
-const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+/* aberto pelo app instalado? (PWA, atalho do PC com --app, APK Android, perfil do iPhone) */
+const abertoPeloApp = (() => {
+  const marca = new URLSearchParams(location.search).has('app') || document.referrer.startsWith('android-app://');
+  if (marca && history.replaceState) history.replaceState(history.state, '', location.pathname + location.hash);
+  try { if (marca) sessionStorage.setItem('rc-app', '1'); return marca || sessionStorage.getItem('rc-app') === '1'; }
+  catch (e) { return marca; }
+})();
+const standalone = () => abertoPeloApp || navigator.standalone === true
+  || ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(m => matchMedia(`(display-mode: ${m})`).matches)
+  || (window.locationbar && window.locationbar.visible === false);
 const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const btnInst = $('#btnInstalar');
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; btnInst.hidden = false; });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (!standalone()) btnInst.hidden = false; });
 addEventListener('appinstalled', () => { btnInst.hidden = true; toast('App instalado! Procure o ícone "Rota Certa".'); });
 const ehAndroid = /android/i.test(navigator.userAgent);
 /* o botão "Instalar app" fica sempre visível no site; some só quando já está instalado */
