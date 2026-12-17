@@ -4,7 +4,7 @@
    ========================================================= */
 'use strict';
 
-const VERSAO_APP = '1.1.0';
+const VERSAO_APP = '1.1.1';
 /* Rodando como app da web do Google Apps Script (igual ao Portaria S4)? */
 const NO_GOOGLE = /(^|\.)googleusercontent\.com$/.test(location.hostname);
 const CHAVE_HIST = 'rotacerta.historico';
@@ -621,6 +621,12 @@ function atualizarSim(doRange) {
   else { const r = $('#simRange'); if (r) r.value = st.sim.valor; }
   $('#simSaida').innerHTML = simSaida();
 }
+
+/* largura real da tela (sem a barra de rolagem), para a faixa azul ir de ponta a ponta sem sobrar */
+const ajustaLargura = () => document.documentElement.style.setProperty('--vw', document.documentElement.clientWidth + 'px');
+ajustaLargura();
+addEventListener('resize', ajustaLargura);
+if ('ResizeObserver' in window) new ResizeObserver(ajustaLargura).observe(document.body);
 
 /* ================= TEMA ================= */
 const temaEscuroAtivo = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches;
